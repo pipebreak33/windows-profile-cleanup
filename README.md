@@ -6,7 +6,7 @@
 > This **permanently deletes** user profiles and everything in them. There is no undo. Always run with `-WhatIf` first and check the list.
 >
 > - There is no age filter: every profile that is not excluded, special or in use is removed.
-> - `-Exclude` replaces the default list, it does not add to it.
+> - `-Exclude` replaces the default list, it does not add to it. Only `Default`, `Default User`, `Public` and `All Users` are always kept.
 
 ## Usage
 
@@ -14,7 +14,7 @@ Requires an elevated Windows PowerShell 4.0+ session.
 
 ```powershell
 [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
-irm https://raw.githubusercontent.com/pipebreak33/windows-profile-cleanup/aa6dbc6348c5b13d23baa1019dc29320593897e7/Remove-OldUserProfiles.ps1 -OutFile C:\Windows\Temp\Remove-OldUserProfiles.ps1
+irm https://raw.githubusercontent.com/pipebreak33/windows-profile-cleanup/b8516b352041ad17d1eb7631d19b1dee8a2ce9b0/Remove-OldUserProfiles.ps1 -OutFile C:\Windows\Temp\Remove-OldUserProfiles.ps1
 Set-ExecutionPolicy -Scope Process Bypass -Force
 C:\Windows\Temp\Remove-OldUserProfiles.ps1 -IncludeOrphanFolders -WhatIf
 ```
