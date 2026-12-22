@@ -14,7 +14,7 @@ Requires an elevated Windows PowerShell 4.0+ session.
 
 ```powershell
 [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
-irm https://raw.githubusercontent.com/pipebreak33/windows-profile-cleanup/b8516b352041ad17d1eb7631d19b1dee8a2ce9b0/Remove-OldUserProfiles.ps1 -OutFile C:\Windows\Temp\Remove-OldUserProfiles.ps1
+irm https://raw.githubusercontent.com/pipebreak33/windows-profile-cleanup/e1afeca0f8d8d7aa78a7e35f3311d8854c89b5e7/Remove-OldUserProfiles.ps1 -OutFile C:\Windows\Temp\Remove-OldUserProfiles.ps1
 Set-ExecutionPolicy -Scope Process Bypass -Force
 C:\Windows\Temp\Remove-OldUserProfiles.ps1 -IncludeOrphanFolders -WhatIf
 ```
