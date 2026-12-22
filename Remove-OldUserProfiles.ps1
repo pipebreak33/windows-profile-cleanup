@@ -20,7 +20,11 @@ $profiles = Get-CimInstance Win32_UserProfile -ErrorAction Stop
 $folders  = Get-ChildItem $UsersPath -Force -ErrorAction Stop |
     Where-Object { $_.PSIsContainer -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }
 
+$total = @($folders).Count
+$index = 0
+
 $result = foreach ($dir in $folders) {
+    $index++
     $userProfile = $profiles | Where-Object { $_.LocalPath -eq $dir.FullName }
     $excluded = @($Exclude | Where-Object { $dir.Name -like $_ }).Count -gt 0
 
@@ -30,6 +34,8 @@ $result = foreach ($dir in $folders) {
               else { 'Planned' }
 
     if ($status -eq 'Planned' -and $PSCmdlet.ShouldProcess($dir.FullName, 'Delete profile')) {
+        $percent = [int](($index - 1) / $total * 100)
+        Write-Progress -Activity 'Deleting user profiles' -Status "$percent% - folder $index of $total - $($dir.Name)" -PercentComplete $percent
         try {
             if ($userProfile) { $userProfile | Remove-CimInstance -ErrorAction Stop }
             else { cmd.exe /d /c rd /s /q "$($dir.FullName)" }   # does not follow junctions
@@ -43,6 +49,7 @@ $result = foreach ($dir in $folders) {
     }
     [pscustomobject]@{ Name = $dir.Name; HasProfile = [bool]$userProfile; Status = $status }
 }
+Write-Progress -Activity 'Deleting user profiles' -Completed
 
 $export = Join-Path $PSScriptRoot 'export'
 New-Item -ItemType Directory -Path $export -Force -WhatIf:$false | Out-Null
