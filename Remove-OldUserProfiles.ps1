@@ -16,6 +16,9 @@ param(
     [switch]$IncludeOrphanFolders
 )
 
+# Always kept, even when -Exclude is overridden
+$Exclude += 'Default', 'Default User', 'Public', 'All Users'
+
 $profiles = Get-CimInstance Win32_UserProfile -ErrorAction Stop
 $folders  = Get-ChildItem $UsersPath -Force -ErrorAction Stop |
     Where-Object { $_.PSIsContainer -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }
@@ -38,7 +41,12 @@ $result = foreach ($dir in $folders) {
         Write-Progress -Activity 'Deleting user profiles' -Status "$percent% - folder $index of $total - $($dir.Name)" -PercentComplete $percent
         try {
             if ($userProfile) { $userProfile | Remove-CimInstance -ErrorAction Stop }
-            else { cmd.exe /d /c rd /s /q "$($dir.FullName)" }   # does not follow junctions
+            else {
+                # rd does not follow junctions. The path goes via a variable with delayed
+                # expansion so that cmd never interprets & ^ % in folder names.
+                $env:RD_TARGET = $dir.FullName
+                cmd.exe /d /v:on /c 'rd /s /q "!RD_TARGET!"'
+            }
             if (Test-Path -LiteralPath $dir.FullName) { throw 'Folder still exists' }
             $status = 'Deleted'
         }
